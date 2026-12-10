@@ -11,7 +11,14 @@
 
 ---
 
-## ✨ 为什么做 ChatVault？
+## ✨ 界面实景与核心功能
+
+<p align="center">
+  <img src="docs/preview-workbench.png" width="88%" alt="ChatVault 网页工作台实景" />
+</p>
+<p align="center">
+  <img src="docs/preview-longcard.png" width="68%" alt="ChatVault 知识卡片长图预览" />
+</p>
 
 日常和 ChatGPT、Claude、DeepSeek 聊出高质量架构方案、脚本或研究笔记后，官方记录往往散落各处、导出 JSON 难读、长对话截图拼接麻烦。
 
