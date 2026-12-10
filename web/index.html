@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ChatVault · 全平台 AI 对话整理与精美导出工具 | 轻刃工具工坊</title>
+  <meta name="description" content="纯本地离线解析 ChatGPT、Claude、DeepSeek 导出记录与对话文本，一键导出 Obsidian Markdown、独立 HTML、批量 ZIP 归档、高清知识卡片长图与排版级 PDF。" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/logo.png" alt="轻刃工具工坊 Logo" />
+        <div>
+          <div class="brand-title">
+            <span>ChatVault</span>
+            <span class="badge">轻刃工具工坊</span>
+            <span id="proBadge" class="badge">免费开源版</span>
+          </div>
+          <div class="brand-sub">AI 对话一键归档 · Obsidian 笔记 · 高清长图与批量 ZIP（100% 本地解析不上传）</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn ghost" href="https://github.com/Yueve-Wu/chatvault" target="_blank" rel="noopener">GitHub 开源</a>
+        <button id="unlockBtn" class="amber" type="button">解锁永久 Pro（39元）</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <h1>把零散的 AI 对话，一键整理成可检索知识库与可分享长图</h1>
+        <p>支持 ChatGPT（conversations.json）、Claude 导出包、DeepSeek JSON 及任意 Markdown/文本，全程浏览器离线处理。</p>
+      </div>
+      <div class="import-controls">
+        <label id="dropzone" class="dropzone" for="fileInput">拖拽或选择导出文件 (.json / .md / .txt)</label>
+        <input id="fileInput" type="file" accept=".json,.md,.markdown,.txt" multiple hidden />
+        <button id="pasteBtn" type="button">粘贴对话文本</button>
+        <button id="sampleBtn" class="primary" type="button">一键载入示例对话</button>
+      </div>
+    </section>
+
+    <section class="workbench">
+      <aside class="sidebar">
+        <input id="searchInput" class="search-box" type="search" placeholder="搜索对话标题或正文关键词…" />
+        <div id="filterPills" class="filter-pills">
+          <button class="pill active" data-source="all" type="button">全部</button>
+          <button class="pill" data-source="ChatGPT" type="button">ChatGPT</button>
+          <button class="pill" data-source="Claude" type="button">Claude</button>
+          <button class="pill" data-source="DeepSeek" type="button">DeepSeek</button>
+          <button class="pill" data-source="Text" type="button">通用文本</button>
+        </div>
+        <div class="stats-row">
+          <span id="convCount">0 条对话</span>
+          <span id="convTotalMsgs">0 条消息</span>
+        </div>
+        <div id="convList" class="conv-list"></div>
+      </aside>
+
+      <div class="main-pane">
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="exportMdBtn" type="button">导出 Obsidian MD</button>
+            <button id="exportHtmlBtn" type="button">导出独立网页</button>
+          </div>
+          <div class="action-group">
+            <select id="pngThemeSelect" class="theme-select" title="长图卡片主题">
+              <option value="dark-prism">主题：暗夜棱镜</option>
+              <option value="paper-white">主题：极简纸白（Pro）</option>
+              <option value="warm-note">主题：暖阳笔记（Pro）</option>
+              <option value="terminal-green">主题：极客终端（Pro）</option>
+            </select>
+            <button id="exportPngBtn" type="button">长图卡片 PNG</button>
+            <button id="exportZipBtn" type="button">批量导出 ZIP <span class="pro-tag">Pro</span></button>
+            <button id="exportPdfBtn" type="button">排版 PDF <span class="pro-tag">Pro</span></button>
+            <button id="exportMergeBtn" type="button">合并专题 MD <span class="pro-tag">Pro</span></button>
+          </div>
+        </div>
+
+        <div class="reader-header">
+          <h2 id="readerTitle">加载中…</h2>
+          <div id="readerMeta" class="reader-meta"></div>
+        </div>
+        <div id="messagesContainer" class="messages"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>🔒 隐私声明：所有对话解析、ZIP 打包与长图渲染均在你的浏览器本地完成，服务器仅验证订单与激活码。</span>
+    <span>轻刃工具工坊 · <a href="https://afdian.com/a/yueve-tools" target="_blank" rel="noopener">爱发电主页</a> · <a href="https://github.com/Yueve-Wu/chatvault" target="_blank" rel="noopener">开源仓库</a></span>
+  </footer>
+
+  <!-- Pro 解锁与订单激活弹窗 -->
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>解锁 ChatVault Pro 永久买断版</h3>
+        <button id="closeProModalBtn" class="ghost" type="button">关闭</button>
+      </div>
+      <div class="compare-grid">
+        <div class="plan-card">
+          <h4>免费开源版（0 元）</h4>
+          <ul>
+            <li>全平台 JSON / Markdown 本地导入与全文检索</li>
+            <li>折叠思考过程（&lt;think&gt;）与代码一键复制</li>
+            <li>单条导出 Obsidian Markdown 与独立网页</li>
+            <li>长图卡片在线预览（含工坊水印）</li>
+          </ul>
+        </div>
+        <div class="plan-card pro">
+          <h4>Pro 永久买断版（39 元 · 最多 3 台设备）</h4>
+          <ul>
+            <li><strong>批量导出全部对话为标准 ZIP</strong>（自动按年月分目录，直拖 Obsidian）</li>
+            <li><strong>2x 高清无水印长图导出</strong>（解锁全部 4 套主题）</li>
+            <li><strong>干净分页排版 PDF</strong>（自动隐藏侧栏与按钮）</li>
+            <li><strong>多条筛选对话合并为专题知识文档</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="activeKeyCard" class="activate-box" style="display:none; margin-bottom:12px;">
+        <div style="font-weight:700; color:#34d399;">当前设备已激活 Pro 永久授权</div>
+        <div class="activate-row" style="align-items:center; justify-content:space-between;">
+          <span>专属激活码：<code id="activeKeyDisplay" class="inline"></code></span>
+          <button id="copyKeyBtn" type="button">复制激活码</button>
+        </div>
+        <div id="activeDevicesDisplay" style="font-size:12px; color:#94a3b8;"></div>
+      </div>
+
+      <div class="activate-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:13px; font-weight:600;">第 1 步：前往爱发电扫码支持（支持微信/支付宝）</span>
+          <a id="afdianBuyLink" class="btn amber" href="https://afdian.com/a/yueve-tools" target="_blank" rel="noopener">前往爱发电购买（39元）</a>
+        </div>
+        <div style="font-size:13px; font-weight:600; margin-top:4px;">第 2 步：付款后粘贴「爱发电订单号」或「YV- 激活码」0 秒激活</div>
+        <div class="activate-row">
+          <input id="licenseInput" type="text" placeholder="输入爱发电订单号（如 2026...）或 YV-PRO-..." />
+          <button id="activateSubmitBtn" class="primary" type="button">立即验真激活</button>
+        </div>
+        <div id="activateStatus" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 粘贴文本导入弹窗 -->
+  <div id="pasteModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>粘贴 AI 对话文本或 JSON</h3>
+        <button id="closePasteModalBtn" class="ghost" type="button">关闭</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input id="pasteTitleInput" class="search-box" type="text" placeholder="可选：给这段对话起个标题" />
+        <textarea id="pasteTextarea" class="paste-input" placeholder="直接粘贴 ChatGPT/Claude/DeepSeek 的对话文本（支持「用户: / AI:」或任意 Markdown），或者粘贴 JSON 内容…"></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button id="pasteSubmitBtn" class="primary" type="button">解析并加入列表</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 长图预览与下载弹窗 -->
+  <div id="pngPreviewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-head">
+        <h3>知识卡片长图预览</h3>
+        <button id="closePngModalBtn" class="ghost" type="button">关闭</button>
+      </div>
+      <div id="pngUpgradeTip" style="font-size:12.5px; color:#fbbf24; margin-bottom:8px;"></div>
+      <div class="preview-img-wrap">
+        <img id="pngPreviewImg" alt="ChatVault 长图预览" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+        <button id="pngDownloadBtn" class="primary" type="button">下载高清 PNG 长图</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
