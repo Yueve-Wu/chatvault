@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>ChatVault 导出助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="Logo" />
+      <div>
+        <div class="title">ChatVault <span id="proTag" class="badge">免费版</span></div>
+        <div class="sub">轻刃工具工坊 · AI 对话一键归档</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="summary-card">
+    <div class="meta-line">
+      <span id="sourceBadge" class="pill">检测中…</span>
+      <span id="msgCount" class="muted">0 条消息</span>
+    </div>
+    <div id="convTitle" class="conv-title">正在读取当前对话页面…</div>
+  </section>
+
+  <section class="actions">
+    <button id="exportMdBtn" class="btn primary" type="button">导出 Obsidian Markdown (.md)</button>
+    <button id="copyMdBtn" class="btn" type="button">复制干净 Markdown</button>
+    <button id="exportHtmlBtn" class="btn" type="button">导出精美独立网页 (.html) <span class="pro">Pro</span></button>
+    <button id="printBtn" class="btn" type="button">生成排版打印视图 (PDF) <span class="pro">Pro</span></button>
+    <button id="openWebBtn" class="btn ghost" type="button">打开 ChatVault 网页工作台（批量 ZIP / 长图）</button>
+  </section>
+
+  <section class="license-box">
+    <div class="lic-head">
+      <span>Pro 永久授权（39元 · 网页与扩展通用）</span>
+      <a href="https://afdian.com/a/yueve-tools" target="_blank" rel="noopener">爱发电购买</a>
+    </div>
+    <div class="lic-row">
+      <input id="codeInput" type="text" placeholder="输入爱发电订单号或 YV- 激活码" />
+      <button id="activateBtn" class="btn amber" type="button">激活</button>
+    </div>
+    <div id="statusText" class="status"></div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
