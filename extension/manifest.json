@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "ChatVault · AI 对话一键导出助手",
+  "version": "1.0.0",
+  "description": "一键提取 ChatGPT、Claude、DeepSeek、Kimi、Gemini、豆包对话并导出 Obsidian Markdown / 精美 HTML / 排版打印，支持纯本地处理。",
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://yueve-tools.pages.dev/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://kimi.moonshot.cn/*",
+        "https://kimi.com/*",
+        "https://gemini.google.com/*",
+        "https://www.doubao.com/*",
+        "https://tongyi.aliyun.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
